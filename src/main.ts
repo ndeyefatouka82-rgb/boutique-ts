@@ -16,6 +16,8 @@ const zoneCatalogue = trouver<HTMLDivElement>("#catalogue");
 const listePanier = trouver<HTMLUListElement>("#lignes-panier");
 const zoneTotal = trouver<HTMLElement>("#total");
 const compteur = trouver<HTMLSpanElement>("#compteur");
+const champRecherche = trouver<HTMLInputElement>("#recherche");
+const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
 
 let panier: LignePanier[] = [];
 
@@ -63,9 +65,21 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   li.append(bouton);
   return li;
 }
-
+function produitsAffiches(): Produit[] {
+  const texte = champRecherche.value.trim().toLowerCase();
+  return catalogue.filter(
+    (produit) =>
+      (filtreCategorie.value === "toutes" || filtreCategorie.value === produit.categorie) &&
+      produit.nom.toLowerCase().includes(texte)
+  );
+}
 function afficherCatalogue(): void {
-  zoneCatalogue.replaceChildren(...catalogue.map(creerCarte));
+  const produits = produitsAffiches();
+  if (produits.length === 0) {
+    zoneCatalogue.textContent = "Aucun produit ne correspond à votre recherche.";
+    return;
+  }
+  zoneCatalogue.replaceChildren(...produits.map(creerCarte));
 }
 
 function afficherPanier(): void {
@@ -76,3 +90,6 @@ function afficherPanier(): void {
 
 afficherCatalogue();
 afficherPanier();
+
+champRecherche.addEventListener("input", afficherCatalogue);
+filtreCategorie.addEventListener("change", afficherCatalogue);
