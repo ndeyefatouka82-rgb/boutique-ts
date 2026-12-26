@@ -2,20 +2,34 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <title>Test DOM</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mini-boutique</title>
   </head>
   <body>
-    <button id="ajouter">Ajouter</button>
-    <input id="quantite" type="number" value="3" />
-    <input id="prix" type="text" value="25000" />
-    <form id="commande">
-      <input name="quantite" value="2" />
-      <button type="submit">Commander</button>
-    </form>
-    <div id="catalogue">
-      <button>Boubou</button>
-      <button>Sac</button>
-    </div>
+    <header class="entete">
+      <h1>Mini-boutique</h1>
+      <p>Panier : <span id="compteur">0</span> article(s)</p>
+    </header>
+    <main class="page">
+      <section>
+        <div class="filtres">
+          <input type="search" id="recherche" placeholder="Rechercher un produit" />
+          <select id="filtre-categorie">
+            <option value="toutes">Toutes les catégories</option>
+            <option value="vetements">Vêtements</option>
+            <option value="chaussures">Chaussures</option>
+            <option value="accessoires">Accessoires</option>
+            <option value="maison">Maison</option>
+          </select>
+        </div>
+        <div id="catalogue" class="grille"></div>
+      </section>
+      <aside class="panier">
+        <h2>Mon panier</h2>
+        <ul id="lignes-panier"></ul>
+        <p class="total">Total : <strong id="total">0 F CFA</strong></p>
+      </aside>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
