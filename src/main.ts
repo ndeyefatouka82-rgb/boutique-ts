@@ -3,6 +3,7 @@ import { catalogue } from "./catalogue.ts";
 import { formatPrix } from "./outils.ts";
 import { ajouterAuPanier, retirerDuPanier, nombreArticles, totalPanier } from "./panier.ts";
 import type { LignePanier, Produit } from "./types.ts";
+import { quantiteDans } from "./panier.ts";
 
 function trouver<T extends HTMLElement>(selecteur: string): T {
   const element = document.querySelector<T>(selecteur);
@@ -38,9 +39,21 @@ function creerCarte(produit: Produit): HTMLElement {
   bouton.type = "button";
   bouton.textContent = "Ajouter au panier";
 
+    const reste = produit.stock - quantiteDans(panier, produit.id);
+  const info = document.createElement("p");
+
   if (produit.stock === 0) {
+    info.textContent = "Rupture de stock";
     bouton.textContent = "Épuisé";
     bouton.disabled = true;
+  } else if (reste === 0) {
+    info.textContent = "Tout le stock est dans votre panier";
+    bouton.textContent = "Stock atteint";
+    bouton.disabled = true;
+  } else if (reste <= 3) {
+    info.textContent = `Plus que ${reste} disponible(s)`;
+  } else {
+    info.textContent = `En stock : ${reste}`;
   }
 
   bouton.addEventListener("click", () => {
@@ -48,8 +61,7 @@ function creerCarte(produit: Produit): HTMLElement {
     afficherPanier();
   });
 
-  carte.append(titre, prix, bouton);
-  return carte;
+    carte.append(titre, prix, info, bouton);
 }
 
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
@@ -90,6 +102,7 @@ function afficherPanier(): void {
   compteur.textContent = String(nombreArticles(panier));
     messageVide.hidden = panier.length > 0;
   boutonVider.disabled = panier.length === 0;
+    afficherCatalogue();
 }
 
 afficherCatalogue();
