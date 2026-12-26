@@ -4,6 +4,7 @@ import { formatPrix } from "./outils.ts";
 import { ajouterAuPanier, retirerDuPanier, nombreArticles, totalPanier } from "./panier.ts";
 import type { LignePanier, Produit } from "./types.ts";
 import { quantiteDans } from "./panier.ts";
+import { changerQuantite } from "./panier.ts";
 
 function trouver<T extends HTMLElement>(selecteur: string): T {
   const element = document.querySelector<T>(selecteur);
@@ -62,21 +63,37 @@ function creerCarte(produit: Produit): HTMLElement {
   });
 
     carte.append(titre, prix, info, bouton);
+     return carte;
+}
+
+function creerBouton(texte: string, action: () => void): HTMLButtonElement {
+  const bouton = document.createElement("button");
+  bouton.type = "button";
+  bouton.textContent = texte;
+  bouton.addEventListener("click", () => {
+    action();
+    afficherPanier();
+  });
+  return bouton;
 }
 
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   const li = document.createElement("li");
-  li.textContent = `${ligne.quantite} x ${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)} `;
+  const id = ligne.produit.id;
 
-  const bouton = document.createElement("button");
-  bouton.type = "button";
-  bouton.textContent = "Retirer";
-  bouton.addEventListener("click", () => {
-    panier = retirerDuPanier(panier, ligne.produit.id);
-    afficherPanier();
+  const moins = creerBouton("-", () => {
+    panier = changerQuantite(panier, id, -1);
+  });
+  const plus = creerBouton("+", () => {
+    panier = changerQuantite(panier, id, 1);
+  });
+  plus.disabled = ligne.quantite >= ligne.produit.stock;
+  const retirer = creerBouton("Retirer", () => {
+    panier = retirerDuPanier(panier, id);
   });
 
-  li.append(bouton);
+  const texte = ` ${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)} `;
+  li.append(moins, ` ${ligne.quantite} `, plus, texte, retirer);
   return li;
 }
 function produitsAffiches(): Produit[] {
